@@ -8,6 +8,10 @@ models:
         description: The scraper's posting id. Not unique at this grain - one row per posting per scrape day.
       - name: search_term
         description: The role the scraper searched for; three values by construction.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Data Engineer', 'Data Analyst', 'Data Scientist']
       - name: search_date
         description: Scrape day.
       - name: searched_at
@@ -24,6 +28,12 @@ models:
         description: Posting platform (job_via with the 'via ' scraper artifact stripped, ~6.3k rows).
       - name: job_schedule_type
         description: As scraped; 12,252 nulls stay null - documented, not fixed.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Part-time', 'Full-time', 'Contractor', 'Internship']
+              config:
+                severity: WARN
       - name: job_work_from_home
         description: True when the posting is flagged remote.
       - name: job_posted_at
@@ -33,17 +43,11 @@ models:
       - name: salary_min
         description: Lower bound parsed from the salary text; the single value when no range is given.
         data_tests:
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
-                inclusive: true
+          - non_negative
       - name: salary_max
         description: Upper bound parsed from the salary text; the single value when no range is given.
         data_tests:
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
-                inclusive: true
+          - non_negative
       - name: salary_period
         description: "Pay period parsed from the salary text: year, hour, month, day, or week."
       - name: salary_currency
@@ -76,6 +80,9 @@ models:
     columns:
       - name: job_id
         description: Every row's parent exists in stg_job_postings - the export's join guarantees it.
+        data_tests:
+          - not_null
+          
       - name: skill_id
         description: Skill key; the human-readable text rides in skill_keyword.
       - name: skill_keyword
