@@ -69,7 +69,6 @@ models:
         data_tests:
           - unique
           - not_null
-      - name: job_title
       - name: total_job_postings
         description: Jobs posted by the company (fct is one row per job, so count(*) counts jobs).
       - name: avg_salary_year
@@ -86,7 +85,6 @@ models:
         data_tests:
           - unique
           - not_null
-      - name: job_title
       - name: display_name
         description: Human-readable skill name.
       - name: category
