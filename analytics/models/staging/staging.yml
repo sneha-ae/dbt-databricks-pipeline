@@ -69,6 +69,7 @@ models:
     description: >
       Ephemeral snapshot input: each job's current row as of the as_of cutoff
       (the time machine). Inlined into job_postings_snapshot; never built.
+    columns:
       - name: job_extensions_raw
         description: Raw extensions JSON - the benefits flags live in here, unparsed for now.
 
@@ -87,4 +88,19 @@ models:
         description: Skill key; the human-readable text rides in skill_keyword.
       - name: skill_keyword
         description: Skill text as extracted, trimmed.
-    
+
+unit_tests:
+  - name: test_parse_salary_shape
+    description: "This handles a range, a single value, and no salary at all"
+    model: stg_job_postings
+    given:
+      - input: source('jobs', 'raw_job_postings')
+        rows:
+          - {job_id: 1, job_salary: "100K–186K a year"}
+          - {job_id: 2, job_salary: "32,50 an hour"}
+          - {job_id: 3, job_salary: null}
+    expect:
+      rows:
+        - {job_id: 1, salary_min: 100000, salary_max: 186000}
+        - {job_id: 2, salary_min: 3250.00, salary_max: 3250.00}
+        - {job_id: 3, salary_min: null, salary_max: null}
