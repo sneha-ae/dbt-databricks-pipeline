@@ -8,10 +8,10 @@ SELECT
     -- conditional aggregation, not a WHERE: filtering the query would drop
     -- salary-less postings from total_job_postings. only like units average —
     -- USD yearly — the rest stay out rather than guessed
-    AVG(CASE
+    CAST(AVG(CASE
         WHEN salary_currency = 'USD' AND salary_period = 'year'
         THEN salary_avg
-    END) AS avg_salary_year
+    END) AS DOUBLE) AS avg_salary_year
 FROM job_postings
 -- company_name is the natural key; a null row would break the one-row-per-company grain
 WHERE company_name IS NOT NULL

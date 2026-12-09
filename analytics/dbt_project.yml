@@ -17,9 +17,11 @@ models:
     intermediate:
       +materialized: view
       +schema: intermediate
+      +access: protected
     marts:
       +materialized: table
       +schema: marts
+      +access: public
       
 seeds:
   analytics:

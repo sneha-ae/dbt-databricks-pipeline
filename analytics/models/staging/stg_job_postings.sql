@@ -34,11 +34,11 @@ cleaned AS (
         search_location,
         job_salary,
         -- lower bound: the number before the en-dash, times its K or M suffix
-        {{ parse_salary('min') }} AS salary_min,
+        CAST({{ parse_salary('min') }} AS DOUBLE) AS salary_min,
         -- upper bound: the same parse on the LAST segment, so a single value is its own range
-        {{ parse_salary('max') }} AS salary_max,
+        CAST({{ parse_salary('max') }} AS DOUBLE) AS salary_max,
         -- pay period, read off the end of the text: 'a year', 'an hour'
-        ({{ parse_salary('min') }} + {{ parse_salary('max') }}) / 2 AS salary_avg,
+        (CAST({{ parse_salary('min') }} AS DOUBLE) + CAST({{ parse_salary('max') }} AS DOUBLE)) / 2 AS salary_avg,
         NULLIF(REGEXP_EXTRACT(job_salary, 'an? (year|hour|month|day|week)$', 1), '') AS salary_period,
         -- currency marker; a salaried row with no marker is stamped USD on purpose
         CASE
