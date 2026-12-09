@@ -13,3 +13,89 @@ models:
         description: >
           Distinct jobs observed with this skill in staging. Orphan rows would count
           here by design; there are 0 today.
+
+unit_tests:
+  - name: test_salary_to_annual_conversion
+    description: Each pay period converts to a yearly figure; unknown periods give null.
+    model: int_salary_normalized
+    given:
+      - input: ref('stg_job_postings')
+        rows:
+          - {job_id: "1", salary_avg: 100000, salary_period: "year"}
+          - {job_id: "2", salary_avg: 5000,   salary_period: "month"}
+          - {job_id: "3", salary_avg: 1000,   salary_period: "week"}
+          - {job_id: "4", salary_avg: 400,    salary_period: "day"}
+          - {job_id: "5", salary_avg: 50,     salary_period: "hour"}
+          - {job_id: "6", salary_avg: 123,    salary_period: "banana"}
+          - {job_id: "7", salary_avg: null,   salary_period: null}
+    expect:
+      rows:
+        - {job_id: "1", salary_avg_annual: 100000}
+        - {job_id: "2", salary_avg_annual: 60000}
+        - {job_id: "3", salary_avg_annual: 52000}
+        - {job_id: "4", salary_avg_annual: 104000}
+        - {job_id: "5", salary_avg_annual: 104000}
+        - {job_id: "6", salary_avg_annual: null}
+        - {job_id: "7", salary_avg_annual: null}
+
+  - name: test_salary_band_boundaries
+    description: Each cutoff lands in the right band; null stays null.
+    model: int_salary_normalized
+    given:
+      - input: ref('stg_job_postings')
+        rows:
+          - {job_id: "1", salary_avg: 59999,  salary_period: "year"}
+          - {job_id: "2", salary_avg: 60000,  salary_period: "year"}
+          - {job_id: "3", salary_avg: 99999,  salary_period: "year"}
+          - {job_id: "4", salary_avg: 100000, salary_period: "year"}
+          - {job_id: "5", salary_avg: 149999, salary_period: "year"}
+          - {job_id: "6", salary_avg: 150000, salary_period: "year"}
+          - {job_id: "7", salary_avg: 199999, salary_period: "year"}
+          - {job_id: "8", salary_avg: 200000, salary_period: "year"}
+          - {job_id: "9", salary_avg: null,   salary_period: null}
+    expect:
+      rows:
+        - {job_id: "1", salary_band: "1. Under 60K"}
+        - {job_id: "2", salary_band: "2. 60K-100K"}
+        - {job_id: "3", salary_band: "2. 60K-100K"}
+        - {job_id: "4", salary_band: "3. 100K-150K"}
+        - {job_id: "5", salary_band: "3. 100K-150K"}
+        - {job_id: "6", salary_band: "4. 150K-200K"}
+        - {job_id: "7", salary_band: "4. 150K-200K"}
+        - {job_id: "8", salary_band: "5. 200K+"}
+        - {job_id: "9", salary_band: null}
+
+  - name: test_classify_seniority_rules
+    description: Each keyword maps to its level; order of rules decides ambiguous titles.
+    model: int_job_seniority
+    given:
+      - input: ref('stg_job_postings')
+        rows:
+          - {job_id: "1",  job_title: "Data Engineer Intern"}
+          - {job_id: "2",  job_title: "Junior Intern"}
+          - {job_id: "3",  job_title: "Associate Director of Data"}
+          - {job_id: "4",  job_title: "VP of Analytics"}
+          - {job_id: "5",  job_title: "Jr. Data Analyst"}
+          - {job_id: "6",  job_title: "Staff Data Engineer"}
+          - {job_id: "7",  job_title: "Senior Manager, Data"}
+          - {job_id: "8",  job_title: "Lead Data Scientist"}
+          - {job_id: "9",  job_title: "Sr. Data Analyst"}
+          - {job_id: "10", job_title: "Data Engineer III"}
+          - {job_id: "11", job_title: "Data Analyst"}
+          - {job_id: "12", job_title: "Internal Tools Analyst"}
+          - {job_id: "13", job_title: null}
+    expect:
+      rows:
+        - {job_id: "1",  seniority_level: "Intern"}
+        - {job_id: "2",  seniority_level: "Intern"}
+        - {job_id: "3",  seniority_level: "Executive"}
+        - {job_id: "4",  seniority_level: "Executive"}
+        - {job_id: "5",  seniority_level: "Junior"}
+        - {job_id: "6",  seniority_level: "Principal"}
+        - {job_id: "7",  seniority_level: "Lead"}
+        - {job_id: "8",  seniority_level: "Lead"}
+        - {job_id: "9",  seniority_level: "Senior"}
+        - {job_id: "10", seniority_level: "Senior"}
+        - {job_id: "11", seniority_level: "Mid"}
+        - {job_id: "12", seniority_level: "Mid"}
+        - {job_id: "13", seniority_level: null}
