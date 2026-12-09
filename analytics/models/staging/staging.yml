@@ -3,6 +3,15 @@ models:
     description: >
       One row per posting per scrape day - a job re-scraped across days keeps
       every row. 691,950 rows after the door-drop (the scraper's own error flag).
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: >
+              job_schedule_type is null
+              or trim(regexp_replace(job_schedule_type,
+              'Full-time|Part-time|Contractor|Internship|and|,', '')) = ''
+          config:
+            severity: warn
     columns:
       - name: job_id
         description: The scraper's posting id. Not unique at this grain - one row per posting per scrape day.
@@ -27,13 +36,10 @@ models:
       - name: source_platform
         description: Posting platform (job_via with the 'via ' scraper artifact stripped, ~6.3k rows).
       - name: job_schedule_type
-        description: As scraped; 12,252 nulls stay null - documented, not fixed.
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: ['Part-time', 'Full-time', 'Contractor', 'Internship']
-              config:
-                severity: WARN
+        description: >
+          As scraped. Single values or combinations joined by "and" / commas
+          (for example "Full-time and Part-time"); order is not consistent.
+          Nulls stay null - documented, not fixed.
       - name: job_work_from_home
         description: True when the posting is flagged remote.
       - name: job_posted_at
