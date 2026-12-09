@@ -1,0 +1,53 @@
+models:
+  - name: mart_skill_demand
+    description: >
+      One row per skill, month (month the job was last scraped) and seniority level.
+      Counts are distinct jobs. Salary measures use USD annual pay only.
+      Medians cannot be re-aggregated, so compute headline numbers in the dashboard query.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [skill_id, job_month, seniority_level]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "postings >= 0 and postings_with_salary >= 0 and remote_postings >= 0"
+    columns:
+      - name: skill_id
+        description: Skill key from dim_skill.
+        data_type: string
+        data_tests: [not_null]
+      - name: display_name
+        description: Human-readable skill name.
+        data_type: string
+      - name: job_month
+        description: First day of the month the job was last scraped.
+        data_type: date
+        data_tests: [not_null]
+      - name: seniority_level
+        description: Title-based guess. "Mid" is a default, not a measured level.
+        data_type: string
+        data_tests: [not_null]
+      - name: postings
+        description: Distinct jobs with this skill.
+        data_type: bigint
+      - name: postings_with_salary
+        description: Distinct jobs with a USD annual salary.
+        data_type: bigint
+      - name: salary_coverage_pct
+        description: postings_with_salary as a percent of postings.
+        data_type: double
+      - name: median_salary_annual
+        description: Median USD annual pay for this row only.
+        data_type: double
+      - name: salary_sum
+        description: Sum of USD annual pay, kept so averages can be re-aggregated.
+        data_type: double
+      - name: remote_postings
+        description: Distinct remote jobs.
+        data_type: bigint
+      - name: has_enough_salary_sample
+        description: True when postings_with_salary is at least 30.
+        data_type: boolean

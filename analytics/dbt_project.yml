@@ -26,4 +26,3 @@ models:
 seeds:
   analytics:
     +schema: seeds
-
