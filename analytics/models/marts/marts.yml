@@ -182,24 +182,6 @@ models:
     config:
       contract:
         enforced: true
-    semantic_model:
-      enabled: true
-    metrics:
-      - name: total_postings
-        label: Total postings
-        type: simple
-        agg: sum
-        expr: postings
-      - name: postings_with_salary_total
-        label: Postings with salary
-        type: simple
-        agg: sum
-        expr: postings_with_salary
-      - name: salary_sum_total
-        label: Salary sum
-        type: simple
-        agg: sum
-        expr: salary_sum
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -211,27 +193,17 @@ models:
       - name: skill_id
         description: Skill key from dim_skill.
         data_type: string
-        entity:
-          name: skill
-          type: foreign
         data_tests: [not_null]
       - name: display_name
         description: Human-readable skill name.
         data_type: string
-        dimension:
-          type: categorical
       - name: job_month
         description: First day of the month the job was last scraped.
         data_type: date
-        granularity: month
-        dimension:
-          type: time
         data_tests: [not_null]
       - name: seniority_level
         description: Title-based guess. "Mid" is a default, not a measured level.
         data_type: string
-        dimension:
-          type: categorical
         data_tests: [not_null]
       - name: postings
         description: Distinct jobs with this skill.
@@ -254,10 +226,3 @@ models:
       - name: has_enough_salary_sample
         description: True when postings_with_salary is at least 30.
         data_type: boolean
-
-metrics:
-  - name: avg_annual_salary
-    label: Average annual salary (USD)
-    type: ratio
-    numerator: salary_sum_total
-    denominator: postings_with_salary_total
