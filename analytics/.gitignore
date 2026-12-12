@@ -3,3 +3,4 @@ dbt_packages/
 dbt_internal_packages/
 logs/
 .envseeds/skill_categories.csv
+seeds/skill_categories.csv
