@@ -13,5 +13,5 @@ where salary_currency = 'USD'
   and (
         salary_min > salary_max
         or salary_min < 10000
-        or salary_max > 1000000
+        or salary_max >= 1000000
       )
