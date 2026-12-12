@@ -53,27 +53,12 @@ File: [`staging.yml`](analytics/models/staging/staging.yml)
 ## Architecture
 
 ```mermaid
-flowchart TB
-    SRC["Job postings files<br/>public dataset"]
-    RAW[("Raw tables<br/>raw.jobs.raw_job_postings<br/>raw.jobs.raw_job_skills")]
-
-    subgraph DBT["dbt on Databricks"]
-        direction TB
-        STG["Staging<br/>stg_job_postings<br/>stg_job_skills"]
-        INT["Intermediate<br/>int_skill_observations<br/>int_salary_normalized<br/>int_job_seniority"]
-        MART["Marts<br/>fct_job_postings<br/>dim_company<br/>dim_skill<br/>bridge_job_skills<br/>mart_skill_demand"]
-        SEED["Seed<br/>skill_categories"]
-        STG --> INT --> MART
-        SEED --> MART
-    end
-
-    DASH["Dashboard<br/>Databricks AI/BI"]
-
-    SRC -->|"scripts/load_raw.py"| RAW --> STG
-    MART --> DASH
-
-    classDef store stroke-width:2px
-    class RAW store
+flowchart LR
+    A["Raw tables<br/>raw_job_postings<br/>raw_job_skills"] -->|load_raw.py| B["Staging<br/>stg_job_postings<br/>stg_job_skills"]
+    B --> C["Intermediate<br/>int_skill_observations<br/>int_salary_normalized<br/>int_job_seniority"]
+    C --> D["Marts<br/>fct_job_postings<br/>dim_company, dim_skill<br/>bridge_job_skills<br/>mart_skill_demand"]
+    S["Seed<br/>skill_categories"] --> D
+    D --> E["Dashboard<br/>Databricks AI/BI"]
 ```
 
 Staging cleans the raw tables, intermediate holds reusable logic, and marts are the tables the dashboard reads.
@@ -179,4 +164,4 @@ dbt build
 *Built on the base pipeline from Luke Barousse's dbt course [GitHub](https://github.com/lukebarousse/dbt_Analytics_Engineering_Course), 
 Data: job postings scraped by Luke Barousse's datanerd.tech pipeline, from the same course. Raw data is not included in this repo.*
 
-I'm Sneha, My [LinkedIn](https://www.linkedin.com/in/YOUR-HANDLE)
+I'm Sneha, My [LinkedIn](https://www.linkedin.com/in/sneha-kasera)
