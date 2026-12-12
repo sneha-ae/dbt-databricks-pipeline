@@ -52,17 +52,10 @@ File: [`staging.yml`](analytics/models/staging/staging.yml)
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    A["Raw tables<br/>raw_job_postings<br/>raw_job_skills"] -->|load_raw.py| B["Staging<br/>stg_job_postings<br/>stg_job_skills"]
-    B --> C["Intermediate<br/>int_skill_observations<br/>int_salary_normalized<br/>int_job_seniority"]
-    C --> D["Marts<br/>fct_job_postings<br/>dim_company, dim_skill<br/>bridge_job_skills<br/>mart_skill_demand"]
-    S["Seed<br/>skill_categories"] --> D
-    D --> E["Dashboard<br/>Databricks AI/BI"]
-```
+![Architecture](analytics/docs/images/architecture.png)
 
-Staging cleans the raw tables, intermediate holds reusable logic, and marts are the tables the dashboard reads.
-The diagram shows layers, not every dependency. The lineage below shows the real ones for the mart.
+`scripts/load_raw.py` loads the source files into the raw tables, and staging cleans them. Intermediate holds reusable logic, and marts are the tables the dashboard reads. The dashboard reads `mart_skill_demand` and `fct_job_postings`. The lineage below shows the real dependencies for the mart.
+
 
 ![Lineage](analytics/docs/images/lineage.png)
 
