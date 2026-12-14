@@ -109,7 +109,7 @@ A full build runs 38 items: 10 models, 1 seed, 23 tests and 4 unit tests. 37 pas
 - **Coverage.** One scraped collection of postings, July 2025 to June 2026. It is not the whole market.
 - **Salary reporting.** Only about 1 in 6 postings lists a salary, and those may differ from the rest.
 - **Observational data.** Results show association, not cause. Skills overlap on the same job, and seniority is inferred from titles.
-- **Time axis.** The month is the month a job was last scraped, not posted. Postings dip from February to April 2026, and the cause was not investigated.
+- **Time axis.** The month is the month a job was last scraped, not posted. About 1,000 rows were collected per day in February 2026, against about 1,900 in January and about 1,500 in June. The drop appears in all three search terms (Data Engineer fell the most), and the data does not show why the volume changed.
 
 ## Why this stack
 
